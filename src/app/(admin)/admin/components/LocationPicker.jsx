@@ -22,7 +22,7 @@ export default function LocationPicker({ onSelect, defaultLocation, pincode, rol
 
   // Auto-fetch user location on mount
   useEffect(() => {
-    if (role !== "user" || !navigator.geolocation) return;
+    if (role !== "user" || !navigator.geolocation || defaultLocation) return;
   
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -30,7 +30,8 @@ export default function LocationPicker({ onSelect, defaultLocation, pincode, rol
   
         setPosition(coords);
         setMapCenter(coords);
-        onSelect?.({ lat: coords[0], lng: coords[1] });
+        // onSelect?.({ lat: coords[0], lng: coords[1] });
+        onSelect?.(center);
   
         if (mapRef.current) {
           mapRef.current.setView(coords, 12);
@@ -42,18 +43,37 @@ export default function LocationPicker({ onSelect, defaultLocation, pincode, rol
   
 
   // Watch for pincode change → auto pan & zoom
+  // useEffect(() => {
+  //   if ((role === "admin" || role === "subadmin" || role === "user") && pincode && geoCenters?.[pincode]) {
+  //     const center = geoCenters[pincode];
+  //     setPosition(center);
+  //     setMapCenter(center);
+  //     onSelect?.({ lat: center[0], lng: center[1] });
+
+  //     if (mapRef.current) {
+  //       mapRef.current.flyTo(center, 14, { duration: 1.0 }); // smooth fly to pincode
+  //     }
+  //   }
+  // }, [role, pincode, onSelect]);
+
   useEffect(() => {
-    if ((role === "admin" || role === "subadmin" || role === "user") && pincode && geoCenters?.[pincode]) {
+    if (
+      !defaultLocation &&
+      pincode &&
+      geoCenters?.[pincode]
+    ) {
       const center = geoCenters[pincode];
+  
       setPosition(center);
       setMapCenter(center);
-      onSelect?.({ lat: center[0], lng: center[1] });
-
+  
       if (mapRef.current) {
-        mapRef.current.flyTo(center, 14, { duration: 1.0 }); // smooth fly to pincode
+        mapRef.current.flyTo(center, 14, {
+          duration: 1,
+        });
       }
     }
-  }, [role, pincode, onSelect]);
+  }, [pincode]);
 
   // Map click handler
   const MapClickHandler = () => {
@@ -62,7 +82,11 @@ export default function LocationPicker({ onSelect, defaultLocation, pincode, rol
         const coords = [e.latlng.lat, e.latlng.lng];
         setPosition(coords);
         setMapCenter(coords);
-        onSelect?.(e.latlng);
+        // onSelect?.(e.latlng);
+
+        if (typeof onSelect === "function") {
+          onSelect(coords);
+        }
       },
     });
     return position ? <Marker position={position} /> : null;
@@ -105,7 +129,8 @@ export default function LocationPicker({ onSelect, defaultLocation, pincode, rol
           const coords = [pos.coords.latitude, pos.coords.longitude];
           setPosition(coords);
           setMapCenter(coords);
-          onSelect?.({ lat: coords[0], lng: coords[1] });
+          // onSelect?.({ lat: coords[0], lng: coords[1] });
+          onSelect?.(coords);
 
           if (mapRef.current) {
             mapRef.current.flyTo(coords, 12, { duration: 1.0 }); 

@@ -318,12 +318,27 @@ export default function BusinessRegister({ ownerId , isAdmin = false}) {
     setSelectedPhotos((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleLocationSelect = (latlng) => {
-    // console.log({ lat: latlng.lat, lng: latlng.lng });
-    setFormData(prev => ({
+  // const handleLocationSelect = (latlng) => {
+  //   // console.log({ lat: latlng.lat, lng: latlng.lng });
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     latitude: latlng.lat,
+  //     longitude: latlng.lng,
+  //   }));
+  // };
+
+  const handleLocationSelect = (coords) => {
+    console.log("Selected location:", coords);
+  
+    if (!Array.isArray(coords) || coords.length !== 2) {
+      console.error("Invalid coordinates:", coords);
+      return;
+    }
+  
+    setFormData((prev) => ({
       ...prev,
-      latitude: latlng.lat,
-      longitude: latlng.lng,
+      latitude: Number(coords[0]),
+      longitude: Number(coords[1]),
     }));
   };
   

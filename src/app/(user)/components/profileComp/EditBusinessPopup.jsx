@@ -18,6 +18,7 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
     description: "",
     timing: [],
     website: "",
+    email: business?.owner_email || business?.email || "",
     phone: "",
     wp_number: "",
     area: "",
@@ -99,6 +100,7 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
         pin_code: business.pin_code || "",
         latitude: business.latitude || null,
         longitude: business.longitude || null,
+        email:business.email || null,
         website: business.website || "",
         phone: business.phone || "",
         wp_number: business.wp_number || "",
@@ -209,7 +211,7 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
   };
 
   const handleDeleteExistingPhoto = async (index) => {
-    if (!window.confirm("Delete this photo?")) return
+    if (!window.confirm("Are you sure you want to delete this photo?")) return;
 
     try {
       const photoToDelete = existingPhotos[index];
@@ -221,24 +223,13 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
       });
 
       setExistingPhotos((prev) => prev.filter((_, i) => i !== index));
-      toast.success("Photo deleted");
+      toast.success("Photo deleted successfully");
     } catch (error) {
       toast.error("Failed to delete photo");
     }
   };
 
-  // const handleGetLocation = () => {
-  //   navigator.geolocation?.getCurrentPosition(
-  //     (pos) => {
-  //       const coords = `${pos.coords.latitude}, ${pos.coords.longitude}`;
-  //       setFormData((prev) => ({ ...prev, location: coords }));
-  //     },
-  //     () => toast.error("Failed to get location")
-  //   );
-  // };
-
   useEffect(()=>{
-    // console.log({currentUser})
   },[currentUser]);
 
   const handleSubmit = async (e) => {
@@ -264,6 +255,7 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
         latitude: formData.latitude,
         longitude: formData.longitude,
         timing: JSON.stringify(formData.timing),
+        email: formData.email,
         website: formData.website,
         phone: formData.phone,
         wp_number: formData.wp_number,
@@ -285,9 +277,6 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
   
       await apiPut(endpoint, payload);
     // console.log(`Sending ${isAdmin ? "ADMIN" : "OWNER"} update to: ${endpoint}`);
-
-      // toast.success('Business data submitted successfully')
-    // console.log("Business data submitted successfully");
 
       // Photo upload
       if (selectedPhotos.length > 0) {
@@ -352,7 +341,7 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
           &times;
         </button>
 
-        <h2 className="text-2xl font-semibold mb-6 text-center">Edit Business</h2>
+        <h2 className="text-2xl font-semibold mb-6 text-center">Edit Business....</h2>
 
         <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
           <Input label="Business Name" name="name" value={formData.name} onChange={handleChange} required />
@@ -374,46 +363,6 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
           />
         </div>
 
-         {/* <div>
-            {!showTextarea ? (
-              <div>
-                <div className="text-sm text-gray-800 whitespace-pre-wrap">
-                  {formData.description.length > 100 ? (
-                    <>
-                      {descriptionPreview}...
-                      <button
-                        onClick={() => setShowTextarea(true)}
-                        className="ml-1 text-blue-500 underline text-sm"
-                      >
-                        Read More
-                      </button>
-                    </>
-                  ) : (
-                    formData.description || "No description"
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div>
-                <textarea
-                  id="description"
-                  name="description"
-                  rows={5}
-                  value={formData.description}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, description: e.target.value }))
-                  }
-                  className="w-full border px-3 py-2 rounded resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  onClick={() => setShowTextarea(false)}
-                  className="mt-1 text-blue-500 underline text-sm"
-                >
-                  Read Less
-                </button>
-              </div>
-            )}
-          </div> */}
         </div>
 
         {/* Business Address Section */}
@@ -496,161 +445,99 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
             );
           })}
         </div>
+         
+<Input
+  label="Website"
+  name="website"
+  value={formData.website}
+  onChange={handleChange}
+  onBlur={handleWebsiteBlur}
+/>
 
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-        {/* Timing Section - Mobile Version with AM/PM */}
-        {/* <div className="w-full">
-  <label className="block mb-2 font-semibold text-gray-800 text-lg">
-    Business Timings
+  {/* Email */}
+  <div>
+  <label className="block mb-1 font-medium text-gray-700">
+    Email Address
   </label>
 
-  <div className="space-y-1">
-    {[
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday",
-    ].map((day) => {
-      const timing =
-        formData?.timing?.find((t) => t.day === day) || {
-          open: "",
-          close: "",
-          closed: false,
-        };
+  <input
+    type="email"
+    name="email"
+    value={formData.email ?? business?.owner_email ?? business?.email ?? ""}
+    onChange={handleChange}
+    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    placeholder="Enter email address"
+  />
+</div>
 
-      return (
-        <div
-          key={day}
-          className="flex items-center gap-4 py-1 border-b last:border-b-0"
-        >
-          <div className="w-28 font-medium text-gray-700">{day}</div>
-
-          <label className="flex items-center gap-1 text-xs text-gray-600">
-            <input
-              type="checkbox"
-              checked={timing.closed}
-              onChange={(e) =>
-                updateTiming(day, "closed", e.target.checked)
-              }
-            />
-            Closed
-          </label>
-
-          {!timing.closed && (
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-gray-500">Open:</span>
-              <div className="border rounded px-1 py-[2px] text-xs">
-                <TimePicker
-                  onChange={(value) =>
-                    updateTiming(day, "open", value)
-                  }
-                  value={timing.open}
-                  format="hh:mm a"
-                  disableClock={true}
-                  clearIcon={null}
-                  clockIcon={null}
-                />
-              </div>
-            </div>
-          )}
-
-          {!timing.closed && (
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-gray-500">Close:</span>
-              <div className="border rounded px-1 py-[2px] text-xs">
-                <TimePicker
-                  onChange={(value) =>
-                    updateTiming(day, "close", value)
-                  }
-                  value={timing.close}
-                  format="hh:mm a"
-                  disableClock={true}
-                  clearIcon={null}
-                  clockIcon={null}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    })}
+  {/* Contact */}
+  <div>
+    <label className="block font-medium text-gray-700 mb-1">
+      Contact
+    </label>
+    <div className="flex border border-gray-300 rounded-md overflow-hidden items-center w-full">
+      <span className="text-gray-700 px-3 border-r border-gray-300">
+        +91
+      </span>
+      <input
+        type="tel"
+        name="phone"
+        maxLength={10}
+        value={formData.phone}
+        onChange={(e) => {
+          const input = e.target.value.replace(/\D/g, "");
+          if (input.length <= 10) {
+            handleChange({
+              target: { name: "phone", value: input },
+            });
+          }
+        }}
+        className="w-full min-w-0 px-2 py-2 focus:outline-none"
+        placeholder="10-digit number"
+      />
+    </div>
   </div>
-</div> */}
 
-
-
-
-          <Input label="Website" name="website" value={formData.website} onChange={handleChange} onBlur={handleWebsiteBlur} />
-          <div className="flex gap-5">
-            {/* <Input label="Contact" name="phone" type="tel" value={formData.phone} onChange={handleChange} /> */}
-            {/* <Input label="WhatsApp" name="wp_number" type="tel" value={formData.wp_number} onChange={handleChange} /> */}
-
-            {/* Phone Input with +91 prefix */}
-          <div className="md:col-span-6">
-            <label className="block font-medium text-gray-700 mb-1">Contact</label>
-            <div className="flex border border-gray-300 rounded-md overflow-hidden items-center  w-[320px]">
-              <span className="text-gray-700 text-md px-[9px] border-r border-gray-300">+91</span>
-              <input
-                type="tel"
-                name="phone"
-                maxLength={10}
-                value={formData.phone}
-                onChange={(e) => {
-                  const input = e.target.value.replace(/\D/g, "");
-                  if (input.length <= 10) {
-                    handleChange({ target: { name: "phone", value: input } });
-                  }
-                }}
-                className="w-full px-2 py-2 text-md focus:outline-none"
-                placeholder="Enter 10-digit number"
-              />
-            </div>
-          </div>
-
-          {/* WhatsApp Input with +91 prefix */}
-          <div className="md:col-span-6">
-            <label className="block font-medium text-gray-700 mb-1">WhatsApp</label>
-            <div className="flex border border-gray-300 rounded-md overflow-hidden items-center  w-[320px]">
-              <span className="text-gray-700 text-md px-[9px] border-r border-gray-300">+91</span>
-              <input
-                type="tel"
-                name="wp_number"
-                maxLength={10}
-                value={formData.wp_number}
-                onChange={(e) => {
-                  const input = e.target.value.replace(/\D/g, "");
-                  if (input.length <= 10) {
-                    handleChange({ target: { name: "wp_number", value: input } });
-                  }
-                }}
-                className="w-full px-2 py-2 text-md focus:outline-none"
-                placeholder="Enter 10-digit number"
-              />
-            </div>
-          </div>
+  {/* WhatsApp */}
+  <div>
+    <label className="block font-medium text-gray-700 mb-1">
+      WhatsApp
+    </label>
+    <div className="flex border border-gray-300 rounded-md overflow-hidden items-center w-full">
+      <span className="text-gray-700 px-3 border-r border-gray-300">
+        +91
+      </span>
+      <input
+        type="tel"
+        name="wp_number"
+        maxLength={10}
+        value={formData.wp_number}
+        onChange={(e) => {
+          const input = e.target.value.replace(/\D/g, "");
+          if (input.length <= 10) {
+            handleChange({
+              target: { name: "wp_number", value: input },
+            });
+          }
+        }}
+        className="w-full min-w-0 px-2 py-2 focus:outline-none"
+        placeholder="10-digit number"
+      />
+    </div>
+  </div>
 
           </div>
 
-          {/* <div> */}
-            {/* <label className="block mb-1 text-sm">Location</label>
-            <div className="flex gap-2">
-              <input type="text" name="location" value={formData.location} onChange={handleChange} className="flex-1 border px-4 py-2 rounded" />
-              <button type="button" onClick={handleGetLocation} className="px-3 py-2 bg-blue-500 text-white rounded text-sm">
-                Get Location
-              </button>
-            </div> */}
-          {/* </div> */}
-          <LocationPicker
+          {/* <LocationPicker
   defaultLocation={
     formData.latitude && formData.longitude
       ? [Number(formData.latitude), Number(formData.longitude)]
       : null
   }
             onSelect={(coords) => {
-            // console.log("onSelect triggered with coords:", coords);
+          
               if (!coords || coords.length !== 2) {
                 console.error(" Invalid coordinates received in onSelect:", coords);
                 return;
@@ -661,11 +548,36 @@ export default function EditBusinessPopup({ business, plan, onClose }) {
                   latitude: coords[0],
                   longitude: coords[1],
                 };
-              // console.log("formData updated with new coords:", updated);
+          
                 return updated;
               });
             }}
-          />
+          /> */}
+
+<LocationPicker
+  role="admin"
+  pincode={formData.pin_code}
+  defaultLocation={
+    formData.latitude && formData.longitude
+      ? [
+          Number(formData.latitude),
+          Number(formData.longitude),
+        ]
+      : null
+  }
+  onSelect={(coords) => {
+    if (!Array.isArray(coords) || coords.length !== 2) {
+      console.error("Invalid coordinates:", coords);
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      latitude: Number(coords[0]),
+      longitude: Number(coords[1]),
+    }));
+  }}
+/>
 
         {/* Images */}
           {existingPhotos.length > 0 && (

@@ -690,7 +690,7 @@ const formatCoord = (coord) => {
         </div>
 
          {/* Location Picker */}
-         <div className="sm:col-span-2">
+         {/* <div className="sm:col-span-2">
             <label className="block text-gray-600 font-medium mb-1">Business Location</label>
             
             <LocationPicker
@@ -714,7 +714,47 @@ const formatCoord = (coord) => {
             </p>
           )}
 
-          </div>
+          </div> */}
+
+
+
+          {/* Location Picker */}
+<div className="sm:col-span-2">
+  <label className="block text-gray-600 font-medium mb-1">
+    Business Location
+  </label>
+
+  <LocationPicker
+    role="admin"
+    defaultLocation={
+      formData.latitude != null && formData.longitude != null
+        ? [
+            Number(formData.latitude),
+            Number(formData.longitude),
+          ]
+        : null
+    }
+    onSelect={(coords) => {
+      if (!Array.isArray(coords) || coords.length !== 2) {
+        console.error("Invalid coordinates:", coords);
+        return;
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        latitude: Number(coords[0]),
+        longitude: Number(coords[1]),
+      }));
+    }}
+  />
+
+  {(formData.latitude != null || formData.longitude != null) && (
+    <p className="text-sm text-gray-600 mt-2">
+      📍 Selected: {formatCoord(formData.latitude)},{" "}
+      {formatCoord(formData.longitude)}
+    </p>
+  )}
+</div>
         
           {/* Buttons */}
           <div className="flex flex-col sm:flex-row justify-center gap-4 mt-8">
