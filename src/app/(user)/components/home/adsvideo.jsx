@@ -156,11 +156,11 @@ import { apiGet } from "@/lib/apiClient";
 import CONFIG from "@/constance";
 
 const DEFAULT_MOBILE = [
-  { type: "image", src: "/assests/MNMBANNERmobile.png" },
+  { type: "image", src: "/assests/CHRISTMAS-MOBILE.png" },
 ];
 
 const DEFAULT_DESKTOP = [
-  { type: "image", src: "/assests/MNMBANNER.jpg" },
+  { type: "image", src: "/assests/CHRISTMAS-COMPUTER.png" },
 
 ];
 
